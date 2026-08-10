@@ -1,0 +1,404 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="container mx-auto px-4 py-8">
+  <div class="max-w-4xl mx-auto">
+    <div class="bg-white rounded-lg shadow border p-6" x-data="registerInfoForm()" x-init="init()" x-cloak>
+      <div class="flex items-center justify-between mb-4">
+        <div>
+          <h2 class="text-2xl font-bold text-gray-900">Informações do Registro</h2>
+          <p class="text-sm text-gray-500">Preencha os dados abaixo para enviar ao XTRACK. Os campos marcados com <span
+              class="text-red-500">*</span> são obrigatórios.</p>
+        </div>
+        <div class="text-sm text-gray-600" x-show="loadingOptions">Carregando opções...</div>
+      </div>
+
+      <form @submit.prevent="submit" class="space-y-6">
+        <!-- Top: Descrição e Ativo -->
+        <div class="bg-gray-50 border border-gray-100 rounded-lg p-4">
+          <div class="grid grid-cols-1 md:grid-cols-6 gap-4 items-start">
+            <div class="md:col-span-5">
+              <label class="block text-sm font-medium text-gray-700 mb-1">Descrição <span
+                  class="text-red-500">*</span></label>
+              <textarea x-model="form.description" rows="3" placeholder="Escreva uma descrição"
+                class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent text-sm"></textarea>
+              <p x-show="errors.description" class="text-sm text-red-600 mt-1" x-text="errors.description"></p>
+            </div>
+
+            <div class="md:col-span-1 flex flex-col items-center justify-center">
+              <label class="block text-sm font-medium text-gray-700 mb-1">Ativo</label>
+              <button type="button" @click="form.active = !form.active" :aria-pressed="form.active.toString()"
+                class="relative inline-flex items-center h-8 w-16 rounded-full transition-colors focus:outline-none"
+                :class="form.active ? 'bg-blue-600' : 'bg-gray-200'">
+                <span class="sr-only">Ativar</span>
+                <span class="absolute left-1 w-6 h-6 bg-white rounded-full shadow transform transition-transform"
+                  :style="form.active ? 'transform: translateX(32px)' : 'transform: translateX(0)'"></span>
+              </button>
+              <span class="text-sm text-gray-600 mt-2" x-text="form.active ? 'Ativo' : 'Inativo'"></span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Selectors -->
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <!-- Departamento -->
+          <div>
+            <label class="block text-sm font-medium text-gray-700 mb-1">Departamento <span
+                class="text-red-500">*</span></label>
+            <div>
+              <select x-model="form.department" :disabled="loadingOptions || lists.departments.length === 0"
+                class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent text-sm">
+                <option value="">Selecione...</option>
+                <template x-for="item in lists.departments" :key="item">
+                  <option :value="item" x-text="item"></option>
+                </template>
+              </select>
+              <p x-show="!loadingOptions && lists.departments.length === 0" class="text-sm text-gray-500 mt-1">Nenhuma
+                opção</p>
+            </div>
+            <p x-show="errors.department" class="text-sm text-red-600 mt-1" x-text="errors.department"></p>
+          </div>
+
+          <!-- Condição -->
+          <div>
+            <label class="block text-sm font-medium text-gray-700 mb-1">Condição <span
+                class="text-red-500">*</span></label>
+            <div>
+              <select x-model="form.condition" :disabled="loadingOptions || lists.conditions.length === 0"
+                class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent text-sm">
+                <option value="">Selecione...</option>
+                <template x-for="item in lists.conditions" :key="item">
+                  <option :value="item" x-text="item"></option>
+                </template>
+              </select>
+              <p x-show="!loadingOptions && lists.conditions.length === 0" class="text-sm text-gray-500 mt-1">Nenhuma
+                opção</p>
+            </div>
+            <p x-show="errors.condition" class="text-sm text-red-600 mt-1" x-text="errors.condition"></p>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <!-- Localização -->
+          <div>
+            <label class="block text-sm font-medium text-gray-700 mb-1">Localização <span
+                class="text-red-500">*</span></label>
+            <div>
+              <select x-model="form.location" :disabled="loadingOptions || lists.locations.length === 0"
+                class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent text-sm">
+                <option value="">Selecione...</option>
+                <template x-for="item in lists.locations" :key="item">
+                  <option :value="item" x-text="item"></option>
+                </template>
+              </select>
+              <p x-show="!loadingOptions && lists.locations.length === 0" class="text-sm text-gray-500 mt-1">Nenhuma
+                opção</p>
+            </div>
+            <p x-show="errors.location" class="text-sm text-red-600 mt-1" x-text="errors.location"></p>
+          </div>
+
+          <!-- Grupo -->
+          <div>
+            <label class="block text-sm font-medium text-gray-700 mb-1">Grupo <span
+                class="text-red-500">*</span></label>
+            <div>
+              <select x-model="form.group" :disabled="loadingOptions || lists.groups.length === 0"
+                class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent text-sm">
+                <option value="">Selecione...</option>
+                <template x-for="item in lists.groups" :key="item">
+                  <option :value="item" x-text="item"></option>
+                </template>
+              </select>
+              <p x-show="!loadingOptions && lists.groups.length === 0" class="text-sm text-gray-500 mt-1">Nenhuma opção
+              </p>
+            </div>
+            <p x-show="errors.group" class="text-sm text-red-600 mt-1" x-text="errors.group"></p>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <!-- Disposição -->
+          <div>
+            <label class="block text-sm font-medium text-gray-700 mb-1">Disposição <span
+                class="text-red-500">*</span></label>
+            <div>
+              <select x-model="form.disposition" :disabled="loadingOptions || lists.dispositions.length === 0"
+                class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent text-sm">
+                <option value="">Selecione...</option>
+                <template x-for="item in lists.dispositions" :key="item">
+                  <option :value="item" x-text="item"></option>
+                </template>
+              </select>
+              <p x-show="!loadingOptions && lists.dispositions.length === 0" class="text-sm text-gray-500 mt-1">Nenhuma
+                opção</p>
+            </div>
+            <p x-show="errors.disposition" class="text-sm text-red-600 mt-1" x-text="errors.disposition"></p>
+          </div>
+
+          <!-- Produto -->
+          <div>
+            <label class="block text-sm font-medium text-gray-700 mb-1">Produto <span
+                class="text-red-500">*</span></label>
+            <div>
+              <select x-model="form.product" :disabled="loadingOptions || lists.products.length === 0"
+                class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent text-sm">
+                <option value="">Selecione...</option>
+                <template x-for="item in lists.products" :key="item">
+                  <option :value="item" x-text="item"></option>
+                </template>
+              </select>
+              <p x-show="!loadingOptions && lists.products.length === 0" class="text-sm text-gray-500 mt-1">Nenhuma
+                opção</p>
+            </div>
+            <p x-show="errors.product" class="text-sm text-red-600 mt-1" x-text="errors.product"></p>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <!-- Centro de Custo -->
+          <div>
+            <label class="block text-sm font-medium text-gray-700 mb-1">Centro de Custo <span
+                class="text-red-500">*</span></label>
+            <div>
+              <select x-model="form.cost_center" :disabled="loadingOptions || lists.cost_centers.length === 0"
+                class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent text-sm">
+                <option value="">Selecione...</option>
+                <template x-for="item in lists.cost_centers" :key="item">
+                  <option :value="item" x-text="item"></option>
+                </template>
+              </select>
+              <p x-show="!loadingOptions && lists.cost_centers.length === 0" class="text-sm text-gray-500 mt-1">Nenhuma
+                opção</p>
+            </div>
+            <p x-show="errors.cost_center" class="text-sm text-red-600 mt-1" x-text="errors.cost_center"></p>
+          </div>
+        </div>
+
+        <!-- Buttons -->
+        <div class="flex gap-3 pt-2">
+          <button type="submit" :disabled="saving || loadingOptions"
+            class="flex-1 bg-blue-600 hover:bg-blue-700 disabled:bg-gray-400 text-white font-medium py-2 px-4 rounded-lg transition-colors text-sm">
+            <span x-show="!saving">Salvar</span>
+            <span x-show="saving">Salvando...</span>
+          </button>
+          <button type="button" @click="reset"
+            class="px-4 py-2 bg-gray-200 hover:bg-gray-300 text-gray-700 font-medium rounded-lg transition-colors text-sm">Resetar</button>
+        </div>
+
+        <!-- Erro de envio (aparece somente em caso de erro) -->
+        <div x-show="submitError" class="mt-4 bg-red-50 border border-red-200 text-red-800 rounded-lg p-3 text-sm">
+          <div class="font-semibold">Erro ao enviar:</div>
+          <pre class="mt-2 text-xs overflow-auto" x-text="submitError"></pre>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+<script>
+  function registerInfoForm() {
+    return {
+      saving: false,
+      loadingOptions: true,
+      lists: {
+        departments: [],
+        conditions: [],
+        locations: [],
+        groups: [],
+        dispositions: [],
+        products: [],
+        cost_centers: [],
+      },
+      errors: {},
+      form: {
+        active: true,
+        department: '',
+        condition: '',
+        location: '',
+        description: '',
+        group: '',
+        disposition: '',
+        product: '',
+        cost_center: '',
+      },
+      submitError: null,
+
+      init() {
+        this.loadAll();
+      },
+
+      async loadAll() {
+        this.loadingOptions = true;
+        const endpoints = {
+          departments: "{{ url_for('get_departments') }}",
+          conditions: "{{ url_for('get_conditions') }}",
+          locations: "{{ url_for('get_locations') }}",
+          groups: "{{ url_for('get_groups') }}",
+          dispositions: "{{ url_for('get_dispositions') }}",
+          products: "{{ url_for('get_products') }}",
+          cost_centers: "{{ url_for('get_cost_centers') }}",
+        };
+        const keys = Object.keys(endpoints);
+        const promises = keys.map(k =>
+          TemplateUtils.fetchJson(endpoints[k])
+            .then(data => ({ k, data: Array.isArray(data) ? data : [] }))
+            .catch(err => {
+              console.error('Erro carregando ' + k, err);
+              if (window.showAlert) window.showAlert('Erro carregando ' + this.humanize(k), 'error', 5000);
+              return { k, data: [] };
+            })
+        );
+
+        const results = await Promise.all(promises);
+        results.forEach(({ k, data }) => {
+          this.lists[k] = data;
+          const field = this.fieldForKey(k);
+          if (!this.lists[k] || this.lists[k].length === 0) {
+            this.form[field] = this.form[field] || '';
+          } else {
+            if (this.form[field] && !this.lists[k].includes(this.form[field])) {
+              this.form[field] = '';
+            }
+          }
+        });
+
+        this.loadingOptions = false;
+      },
+
+      humanize(key) {
+        const map = {
+          departments: 'departamentos',
+          conditions: 'condições',
+          locations: 'localizações',
+          groups: 'grupos',
+          dispositions: 'disposições',
+          products: 'produtos',
+          cost_centers: 'centros de custo',
+        };
+        return map[key] || key;
+      },
+      fieldForKey(key) {
+        const map = {
+          departments: 'department',
+          conditions: 'condition',
+          locations: 'location',
+          groups: 'group',
+          dispositions: 'disposition',
+          products: 'product',
+          cost_centers: 'cost_center',
+        };
+        return map[key];
+      },
+
+
+      validate() {
+        this.errors = {};
+        const allRequired = ['department', 'condition', 'location', 'description', 'group', 'disposition', 'product', 'cost_center'];
+        const fieldToList = {
+          department: 'departments',
+          condition: 'conditions',
+          location: 'locations',
+          group: 'groups',
+          disposition: 'dispositions',
+          product: 'products',
+          cost_center: 'cost_centers',
+        };
+
+        let ok = true;
+        allRequired.forEach(f => {
+          // description is always required; other fields are required only if their lists have options
+          const listKey = fieldToList[f];
+          const isRequired = (f === 'description') || (listKey && Array.isArray(this.lists[listKey]) && this.lists[listKey].length > 0);
+          if (!isRequired) return;
+
+          const v = this.form[f];
+          if (v === null || (typeof v === 'string' && !v.trim())) {
+            this.errors[f] = 'Campo obrigatório';
+            ok = false;
+          }
+        });
+        return ok;
+      },
+      async submit() {
+        if (this.saving) return;
+        if (!this.validate()) {
+          if (window.showAlert) window.showAlert('Por favor corrija os campos em destaque', 'error');
+          return;
+        }
+
+        this.saving = true;
+        try {
+          const payload = Object.assign({}, this.form);
+          payload.active = !!payload.active;
+
+          const res = await fetch("{{ url_for('set_register_info') }}", {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(payload),
+            // don't follow redirects automatically — handle them explicitly
+            redirect: 'manual',
+            credentials: 'same-origin',
+          });
+
+          // If server responded with a redirect, do a client navigation
+          try {
+            if (res.type === 'opaqueredirect') {
+              // browser prevented exposing redirect info — fallback to root
+              window.location.href = '/';
+              return;
+            }
+
+            if (res.status >= 300 && res.status < 400) {
+              const loc = res.headers.get('location') || res.headers.get('Location');
+              if (loc) {
+                window.location.href = loc;
+                return;
+              }
+              window.location.href = '/';
+              return;
+            }
+          } catch (e) {
+            // fallback: if something goes wrong checking redirect, continue
+            console.warn('Redirect handling fallback', e);
+          }
+
+          let data = {};
+          try { data = await res.json(); } catch (e) { }
+
+          if (res.ok) {
+            if (window.showAlert) window.showAlert('Informações salvas com sucesso', 'success');
+            this.submitError = null;
+          } else {
+            const msg = data.error || data.detail || data.message || JSON.stringify(data);
+            this.submitError = msg;
+            if (window.showAlert) window.showAlert('Erro ao salvar: ' + msg, 'error', 7000);
+          }
+        } catch (e) {
+          console.error('Erro salvando', e);
+          this.submitError = 'Erro ao comunicar com o servidor';
+          if (window.showAlert) window.showAlert('Erro ao comunicar com o servidor', 'error');
+        } finally {
+          this.saving = false;
+        }
+      },
+
+      reset() {
+        this.form = {
+          active: true,
+          department: '',
+          condition: '',
+          location: '',
+          description: '',
+          group: '',
+          disposition: '',
+          product: '',
+          cost_center: '',
+        };
+        this.errors = {};
+        this.submitError = null;
+      },
+    };
+  }
+</script>
+
+{% endblock %}

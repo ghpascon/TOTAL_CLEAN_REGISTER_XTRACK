@@ -1,0 +1,14 @@
+{
+    "TITLE": "SMARTX",
+    "LOG_PATH": "/home/gabriel/Desktop/Logs",
+    "STORAGE_DAYS": 7,
+    "OPEN_BROWSER": false,
+    "BEEP": false,
+    "CLEAR_OLD_TAGS_INTERVAL": null,
+    "TAG_PREFIX": null,
+    "ALWAYS_SEND": false,
+    "WEBHOOK_URL": null,
+    "DATABASE_URL": null,
+    "XTRACK_URL": "https://demo.smtx.com.br:6100/req",
+    "PORT": 5000
+}

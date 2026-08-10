@@ -1,0 +1,253 @@
+{% extends "base.html" %} {% block content %}
+<!-- Main Layout Container -->
+<div class="grid grid-cols-1 lg:grid-cols-12 gap-4 pt-5 pb-5 px-4">
+  <div class="lg:col-span-3 space-y-4">
+    {% include 'includes/_events.html' %} {% include 'includes/_devices.html' %}
+  </div>
+  <div class="lg:col-span-9">
+    <div x-data="registerInfoView()" x-init="init()" x-cloak class="mb-4">
+      <div class="bg-white rounded-lg shadow p-4 mb-4">
+        <div class="flex items-center justify-between">
+          <div>
+            <h3 class="text-lg font-semibold">Informações atuais do registro</h3>
+            <p class="text-sm text-gray-500">Carregadas do XTRACK</p>
+          </div>
+          <div class="flex gap-2">
+            <button type="button" @click="saveTags()" :disabled="savingTags"
+              class="bg-blue-600 hover:bg-blue-700 text-white px-3 py-2 rounded text-sm disabled:opacity-60">SALVAR
+              TAGS</button>
+            <button type="button" @click="clearInfo()" :disabled="clearing"
+              class="bg-gray-200 hover:bg-gray-300 text-gray-800 px-3 py-2 rounded text-sm disabled:opacity-60">LIMPAR
+              INFOS</button>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-3 mt-4 text-sm text-gray-700">
+          <template x-if="!form || Object.keys(form).length === 0">
+            <div class="col-span-full text-gray-500">Nenhuma informação registrada.</div>
+          </template>
+          <template x-for="entry in entries()" :key="entry[0]">
+            <div><span class="font-medium" x-text="humanizeKey(entry[0]) + ':'"></span>
+              <span x-text="display(entry[1], entry[0])"></span>
+            </div>
+          </template>
+        </div>
+        <p x-show="error" class="text-red-600 mt-3" x-text="error"></p>
+      </div>
+
+      <!-- Modal: salvar tags -->
+      <div x-show="modalOpen" x-cloak class="fixed inset-0 z-50 flex items-center justify-center">
+        <div class="fixed inset-0 bg-black bg-opacity-50 z-40"></div>
+        <div class="relative z-50 bg-white rounded-lg shadow-lg max-w-lg w-full p-6 mx-4">
+          <div class="flex items-start">
+            <div class="flex-1">
+              <h4 class="text-lg font-semibold mb-2"
+                x-text="modalLoading ? 'Enviando tags...' : (modalFailures && modalFailures.length ? 'Falhas ao enviar' : 'Resultado')">
+              </h4>
+              <div class="text-sm text-gray-700 mb-4" x-show="modalLoading">
+                <div class="flex items-center gap-2">
+                  <svg class="animate-spin h-5 w-5 text-blue-600" xmlns="http://www.w3.org/2000/svg" fill="none"
+                    viewBox="0 0 24 24">
+                    <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                    <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v4a4 4 0 00-4 4z"></path>
+                  </svg>
+                  <div>Processando... Aguarde.</div>
+                </div>
+              </div>
+              <div x-show="!modalLoading">
+                <p class="text-sm text-gray-700 mb-3" x-text="modalMessage"></p>
+                <template x-if="modalFailures && modalFailures.length">
+                  <div class="max-h-48 overflow-auto text-xs bg-red-50 border border-red-100 p-2 rounded">
+                    <template x-for="f in modalFailures" :key="f.epc">
+                      <div class="mb-1"><span class="font-mono text-xs" x-text="f.epc"></span> — <span
+                          x-text="f.error"></span></div>
+                    </template>
+                  </div>
+                </template>
+              </div>
+            </div>
+          </div>
+          <div class="mt-4 flex justify-end gap-2">
+            <button type="button" @click="modalOpen=false; modalMessage=''; modalFailures=[]" x-show="!modalLoading"
+              class="bg-blue-600 text-white px-3 py-2 rounded">Salvar mais tags</button>
+            <button type="button" @click="clearInfo()" x-show="!modalLoading"
+              class="bg-gray-200 text-gray-800 px-3 py-2 rounded">Limpar infos</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    {% include 'includes/_tags_all.html' %}
+  </div>
+</div>
+<script>
+  function registerInfoView() {
+    return {
+      form: {},
+      loading: false,
+      error: null,
+      savingTags: false,
+      clearing: false,
+      modalOpen: false,
+      modalLoading: false,
+      modalMessage: '',
+      modalFailures: [],
+
+      init() {
+        this.load();
+      },
+
+      async load() {
+        this.loading = true;
+        try {
+          const data = await TemplateUtils.fetchJson("{{ url_for('get_register_info') }}");
+          if (data && typeof data === 'object') {
+            this.form = data;
+          } else {
+            this.form = {};
+          }
+          this.error = null;
+        } catch (e) {
+          console.error('Erro carregando register_info', e);
+          // Se 404 - nenhuma informação
+          if (e && e.status === 404) {
+            this.error = 'Nenhuma informação registrada.';
+          } else {
+            const msg = (e && e.message) ? e.message : String(e);
+            if (msg && msg.indexOf('404') !== -1) {
+              this.error = 'Nenhuma informação registrada.';
+            } else {
+              this.error = 'Erro carregando informações do registro';
+            }
+          }
+        } finally {
+          this.loading = false;
+        }
+      },
+
+      entries() {
+        try {
+          return Object.entries(this.form || {});
+        } catch (e) {
+          return [];
+        }
+      },
+
+      display(value, key) {
+        if (value === null || value === undefined) return '-';
+        if (typeof value === 'boolean') return value;
+        if (Array.isArray(value)) return value.length ? value.join(', ') : '-';
+        if (typeof value === 'object') return JSON.stringify(value);
+        if (typeof value === 'string' && !value.trim()) return '-';
+        return value;
+      },
+
+      humanizeKey(k) {
+        if (!k) return '';
+        return k.replace(/_/g, ' ').replace(/\b\w/g, function (l) { return l.toUpperCase(); });
+      },
+
+      extractErrorDetails(data) {
+        if (!data || typeof data !== 'object') return { message: '', failures: [] };
+
+        const details = data.details;
+        if (details && typeof details === 'object') {
+          if (Array.isArray(details.failures)) {
+            return {
+              message: data.error || data.detail || data.message || 'Falha ao salvar tags no XTRACK',
+              failures: details.failures,
+            };
+          }
+          return {
+            message: JSON.stringify(details),
+            failures: [],
+          };
+        }
+
+        return {
+          message: details || data.error || data.detail || data.message || JSON.stringify(data),
+          failures: [],
+        };
+      },
+
+      closeModal() {
+        this.modalOpen = false;
+        this.modalLoading = false;
+        this.modalMessage = '';
+        this.modalFailures = [];
+      },
+
+      closeModalOnError() {
+        this.modalLoading = false;
+        setTimeout(() => {
+          this.closeModal();
+        }, 1500);
+      },
+
+      async saveTags() {
+        if (this.savingTags) return;
+        this.savingTags = true;
+        this.modalOpen = true;
+        this.modalLoading = true;
+        this.modalMessage = 'Enviando tags...';
+        this.modalFailures = [];
+        try {
+          const res = await fetch("{{ url_for('save_tags_to_xtrack') }}", { method: 'POST' });
+          let data = {};
+          try { data = await res.json(); } catch (e) { }
+          this.modalLoading = false;
+          if (res.ok) {
+            if (data && data.failures) {
+              this.modalFailures = data.failures;
+              this.modalMessage = 'Algumas tags falharam ao enviar.';
+              if (window.showAlert) window.showAlert('Algumas tags falharam', 'error', 7000);
+              this.closeModalOnError();
+            } else {
+              this.modalMessage = data.message || 'Tags enviadas com sucesso';
+              if (window.showAlert) window.showAlert(this.modalMessage, 'success');
+            }
+          } else {
+            const errorData = this.extractErrorDetails(data);
+            this.modalFailures = errorData.failures;
+            this.modalMessage = 'Erro ao salvar tags: ' + errorData.message;
+            if (window.showAlert) window.showAlert(this.modalMessage, 'error', 7000);
+            this.closeModalOnError();
+          }
+        } catch (e) {
+          console.error('Erro ao salvar tags', e);
+          const errorMessage = (e && e.message) ? e.message : String(e);
+          this.modalMessage = 'Erro ao salvar tags: ' + errorMessage;
+          if (window.showAlert) window.showAlert(this.modalMessage, 'error');
+          this.closeModalOnError();
+        } finally {
+          this.savingTags = false;
+        }
+      },
+
+      async clearInfo() {
+        if (this.clearing) return;
+        if (!confirm('Confirma limpar as informações de registro?')) return;
+        this.clearing = true;
+        try {
+          const res = await fetch("{{ url_for('clear_register_info') }}", { method: 'DELETE' });
+          if (res.status === 200) {
+            if (window.showAlert) window.showAlert('Informações limpas com sucesso', 'success');
+            window.location.reload();
+          } else {
+            let data = {};
+            try { data = await res.json(); } catch (e) { }
+            const msg = data.error || data.message || JSON.stringify(data);
+            if (window.showAlert) window.showAlert('Erro ao limpar: ' + msg, 'error', 7000);
+          }
+        } catch (e) {
+          console.error('Erro ao limpar informações', e);
+          if (window.showAlert) window.showAlert('Erro ao limpar informações', 'error');
+        } finally {
+          this.clearing = false;
+        }
+      }
+    };
+  }
+</script>
+
+{% endblock %}
