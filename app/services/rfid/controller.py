@@ -120,7 +120,7 @@ class Controller:
 				self.xtrack.register_object(
 					active=ri.get('active', True),
 					idcode=tag.get('epc'),
-					description=ri.get('description', ''),
+					description=ri.get('product', ''),
 					serialnumber='',
 					quantity=1,
 					itemmodel_idcode=ri.get('product', ''),
@@ -129,7 +129,7 @@ class Controller:
 					disposition_name=ri.get('disposition', ''),
 					location_name=ri.get('location', ''),
 					homelocation_name=ri.get('location', ''),
-					group_name=ri.get('group', ''),
+					group_name=ri.get('location', ''),
 					costcenter_name=ri.get('cost_center', ''),
 					idecode2=tag.get('epc'),
 				)

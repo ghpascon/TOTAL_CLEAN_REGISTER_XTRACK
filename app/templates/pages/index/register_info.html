@@ -14,27 +14,22 @@
       </div>
 
       <form @submit.prevent="submit" class="space-y-6">
-        <!-- Top: Descrição e Ativo -->
+        <!-- Top: Ativo (compact switch) -->
         <div class="bg-gray-50 border border-gray-100 rounded-lg p-4">
-          <div class="grid grid-cols-1 md:grid-cols-6 gap-4 items-start">
-            <div class="md:col-span-5">
-              <label class="block text-sm font-medium text-gray-700 mb-1">Descrição <span
-                  class="text-red-500">*</span></label>
-              <textarea x-model="form.description" rows="3" placeholder="Escreva uma descrição"
-                class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent text-sm"></textarea>
-              <p x-show="errors.description" class="text-sm text-red-600 mt-1" x-text="errors.description"></p>
+          <div class="flex items-center justify-between">
+            <div>
+              <label class="block text-sm font-medium text-gray-700">Ativo</label>
+              <p class="text-xs text-gray-500 mt-1">Marque para ativar o registro enviado ao XTRACK.</p>
             </div>
-
-            <div class="md:col-span-1 flex flex-col items-center justify-center">
-              <label class="block text-sm font-medium text-gray-700 mb-1">Ativo</label>
+            <div class="flex items-center gap-3">
               <button type="button" @click="form.active = !form.active" :aria-pressed="form.active.toString()"
-                class="relative inline-flex items-center h-8 w-16 rounded-full transition-colors focus:outline-none"
+                class="relative inline-flex items-center h-6 w-11 rounded-full transition-colors focus:outline-none"
                 :class="form.active ? 'bg-blue-600' : 'bg-gray-200'">
                 <span class="sr-only">Ativar</span>
-                <span class="absolute left-1 w-6 h-6 bg-white rounded-full shadow transform transition-transform"
-                  :style="form.active ? 'transform: translateX(32px)' : 'transform: translateX(0)'"></span>
+                <span class="inline-block w-5 h-5 bg-white rounded-full shadow transform transition-transform"
+                  :class="form.active ? 'translate-x-5' : 'translate-x-0'"></span>
               </button>
-              <span class="text-sm text-gray-600 mt-2" x-text="form.active ? 'Ativo' : 'Inativo'"></span>
+              <span class="text-sm text-gray-600" x-text="form.active ? 'Ativo' : 'Inativo'"></span>
             </div>
           </div>
         </div>
@@ -97,22 +92,22 @@
             <p x-show="errors.location" class="text-sm text-red-600 mt-1" x-text="errors.location"></p>
           </div>
 
-          <!-- Grupo -->
+          <!-- Centro de Custo (moved here to pair with Localização) -->
           <div>
-            <label class="block text-sm font-medium text-gray-700 mb-1">Grupo <span
+            <label class="block text-sm font-medium text-gray-700 mb-1">Centro de Custo <span
                 class="text-red-500">*</span></label>
             <div>
-              <select x-model="form.group" :disabled="loadingOptions || lists.groups.length === 0"
+              <select x-model="form.cost_center" :disabled="loadingOptions || lists.cost_centers.length === 0"
                 class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent text-sm">
                 <option value="">Selecione...</option>
-                <template x-for="item in lists.groups" :key="item">
+                <template x-for="item in lists.cost_centers" :key="item">
                   <option :value="item" x-text="item"></option>
                 </template>
               </select>
-              <p x-show="!loadingOptions && lists.groups.length === 0" class="text-sm text-gray-500 mt-1">Nenhuma opção
-              </p>
+              <p x-show="!loadingOptions && lists.cost_centers.length === 0" class="text-sm text-gray-500 mt-1">Nenhuma
+                opção</p>
             </div>
-            <p x-show="errors.group" class="text-sm text-red-600 mt-1" x-text="errors.group"></p>
+            <p x-show="errors.cost_center" class="text-sm text-red-600 mt-1" x-text="errors.cost_center"></p>
           </div>
         </div>
 
@@ -154,25 +149,7 @@
           </div>
         </div>
 
-        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-          <!-- Centro de Custo -->
-          <div>
-            <label class="block text-sm font-medium text-gray-700 mb-1">Centro de Custo <span
-                class="text-red-500">*</span></label>
-            <div>
-              <select x-model="form.cost_center" :disabled="loadingOptions || lists.cost_centers.length === 0"
-                class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent text-sm">
-                <option value="">Selecione...</option>
-                <template x-for="item in lists.cost_centers" :key="item">
-                  <option :value="item" x-text="item"></option>
-                </template>
-              </select>
-              <p x-show="!loadingOptions && lists.cost_centers.length === 0" class="text-sm text-gray-500 mt-1">Nenhuma
-                opção</p>
-            </div>
-            <p x-show="errors.cost_center" class="text-sm text-red-600 mt-1" x-text="errors.cost_center"></p>
-          </div>
-        </div>
+
 
         <!-- Buttons -->
         <div class="flex gap-3 pt-2">
@@ -204,7 +181,6 @@
         departments: [],
         conditions: [],
         locations: [],
-        groups: [],
         dispositions: [],
         products: [],
         cost_centers: [],
@@ -215,8 +191,6 @@
         department: '',
         condition: '',
         location: '',
-        description: '',
-        group: '',
         disposition: '',
         product: '',
         cost_center: '',
@@ -233,7 +207,6 @@
           departments: "{{ url_for('get_departments') }}",
           conditions: "{{ url_for('get_conditions') }}",
           locations: "{{ url_for('get_locations') }}",
-          groups: "{{ url_for('get_groups') }}",
           dispositions: "{{ url_for('get_dispositions') }}",
           products: "{{ url_for('get_products') }}",
           cost_centers: "{{ url_for('get_cost_centers') }}",
@@ -253,6 +226,7 @@
         results.forEach(({ k, data }) => {
           this.lists[k] = data;
           const field = this.fieldForKey(k);
+          if (!field) return;
           if (!this.lists[k] || this.lists[k].length === 0) {
             this.form[field] = this.form[field] || '';
           } else {
@@ -270,7 +244,6 @@
           departments: 'departamentos',
           conditions: 'condições',
           locations: 'localizações',
-          groups: 'grupos',
           dispositions: 'disposições',
           products: 'produtos',
           cost_centers: 'centros de custo',
@@ -282,7 +255,6 @@
           departments: 'department',
           conditions: 'condition',
           locations: 'location',
-          groups: 'group',
           dispositions: 'disposition',
           products: 'product',
           cost_centers: 'cost_center',
@@ -293,12 +265,11 @@
 
       validate() {
         this.errors = {};
-        const allRequired = ['department', 'condition', 'location', 'description', 'group', 'disposition', 'product', 'cost_center'];
+        const allRequired = ['department', 'condition', 'location', 'disposition', 'product', 'cost_center'];
         const fieldToList = {
           department: 'departments',
           condition: 'conditions',
           location: 'locations',
-          group: 'groups',
           disposition: 'dispositions',
           product: 'products',
           cost_center: 'cost_centers',
@@ -306,9 +277,8 @@
 
         let ok = true;
         allRequired.forEach(f => {
-          // description is always required; other fields are required only if their lists have options
           const listKey = fieldToList[f];
-          const isRequired = (f === 'description') || (listKey && Array.isArray(this.lists[listKey]) && this.lists[listKey].length > 0);
+          const isRequired = (listKey && Array.isArray(this.lists[listKey]) && this.lists[listKey].length > 0);
           if (!isRequired) return;
 
           const v = this.form[f];
