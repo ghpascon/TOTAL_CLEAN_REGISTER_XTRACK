@@ -7,16 +7,7 @@
       </h4>
     </div>
 
-    <label class="flex items-center gap-2 text-sm text-gray-600">
-      <span>Limit</span>
-      <select x-model="selectedLimit" @change="onLimitChange()"
-        class="rounded border border-gray-300 bg-white px-2 py-1 text-sm text-gray-900">
-        <option value="50">50</option>
-        <option value="100">100</option>
-        <option value="200">200</option>
-        <option value="all">All</option>
-      </select>
-    </label>
+   
   </div>
 
   <div class="border rounded overflow-hidden flex-1">
@@ -51,6 +42,10 @@
 </div>
 
 <script>
+  const WANTED_FIELDS = [
+    "epc", "idcode"
+  ]
+
   function tagDetailsTable() {
     return {
       tags: [],
@@ -60,6 +55,31 @@
       visibilityHandler: null,
       lastTagsPayload: "",
       selectedLimit: "50",
+
+      getOrderedHeaders(tags) {
+        if (!Array.isArray(tags) || tags.length === 0) {
+          return [];
+        }
+
+        const allHeaders = Array.from(
+          new Set(tags.flatMap((tag) => Object.keys(tag || {}))),
+        );
+
+        // Show only fields explicitly listed in WANTED_FIELDS.
+        return WANTED_FIELDS.filter((field) => allHeaders.includes(field));
+      },
+
+      sortTagsByPriority(tags) {
+        if (!Array.isArray(tags)) {
+          return [];
+        }
+
+        return [...tags].sort((a, b) => {
+          const aIsRed = this.hasIdcode(a) ? 1 : 0;
+          const bIsRed = this.hasIdcode(b) ? 1 : 0;
+          return bIsRed - aIsRed;
+        });
+      },
 
       async init() {
         await this.loadTags();
@@ -71,14 +91,7 @@
       },
 
       getTagsUrl() {
-        if (this.selectedLimit === "all") {
           return "{{ url_for('get_tags') }}";
-        }
-
-        return "{{ url_for('get_n_tags', limit=999999) }}".replace(
-          "999999",
-          this.selectedLimit,
-        );
       },
 
       async onLimitChange() {
@@ -102,10 +115,10 @@
           if (result.changed) {
             this.lastTagsPayload = result.payload;
             const data = result.data;
-            this.tags = Array.isArray(data) ? data : data.tags || [];
+            const incomingTags = Array.isArray(data) ? data : data.tags || [];
 
-            // Extract headers from first tag
-            this.headers = this.tags.length > 0 ? Object.keys(this.tags[0]) : [];
+            this.tags = this.sortTagsByPriority(incomingTags);
+            this.headers = this.getOrderedHeaders(this.tags);
           }
         } catch (error) {
           console.error("Error loading tags:", error);

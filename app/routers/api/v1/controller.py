@@ -6,6 +6,7 @@ from smartx_rfid.utils.path import get_prefix_from_path
 
 from app.services import rfid_manager
 from app.schemas.controller import RegisterInfoModel
+from app.core import settings
 
 router_prefix = get_prefix_from_path(__file__)
 router = APIRouter(prefix=router_prefix, tags=[router_prefix])
@@ -40,7 +41,7 @@ async def get_departments():
 	controller = rfid_manager.controller
 	success, data = await controller.xtrack.get_departments()
 	if success:
-		return [d.get('NAME') for d in data]
+		return sorted([d.get('NAME') for d in data])
 	else:
 		return JSONResponse(
 			status_code=500,
@@ -56,7 +57,7 @@ async def get_conditions():
 	controller = rfid_manager.controller
 	success, data = await controller.xtrack.get_conditions()
 	if success:
-		return [d.get('NAME') for d in data]
+		return sorted([d.get('NAME') for d in data])
 	else:
 		return JSONResponse(
 			status_code=500,
@@ -72,7 +73,14 @@ async def get_locations():
 	controller = rfid_manager.controller
 	success, data = await controller.xtrack.get_locations()
 	if success:
-		return [d.get('NAME') for d in data]
+		return sorted(
+			[
+				d.get('NAME')
+				for d in data
+				if settings.LOCATION_PREFIX is None
+				or d.get('NAME').lower().startswith(settings.LOCATION_PREFIX.lower())
+			]
+		)
 	else:
 		return JSONResponse(
 			status_code=500,
@@ -88,7 +96,7 @@ async def get_groups():
 	controller = rfid_manager.controller
 	success, data = await controller.xtrack.get_groups()
 	if success:
-		return [d.get('NAME') for d in data]
+		return sorted([d.get('NAME') for d in data])
 	else:
 		return JSONResponse(
 			status_code=500,
@@ -104,7 +112,7 @@ async def get_dispositions():
 	controller = rfid_manager.controller
 	success, data = await controller.xtrack.get_dispositions()
 	if success:
-		return [d.get('NAME') for d in data]
+		return sorted([d.get('NAME') for d in data])
 	else:
 		return JSONResponse(
 			status_code=500,
@@ -136,7 +144,7 @@ async def get_cost_centers():
 	controller = rfid_manager.controller
 	success, data = await controller.xtrack.get_cost_centers()
 	if success:
-		return [d.get('NAME') for d in data]
+		return sorted([d.get('NAME') for d in data])
 	else:
 		return JSONResponse(
 			status_code=500,

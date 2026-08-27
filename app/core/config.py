@@ -66,6 +66,14 @@ class Settings:
 
 		self.PORT: int = data.get('PORT', 5000)
 
+		self.ALLOW_EXTERNAL_CONNECTIONS: bool = data.get('ALLOW_EXTERNAL_CONNECTIONS', True)
+		if not isinstance(self.ALLOW_EXTERNAL_CONNECTIONS, bool):
+			self.ALLOW_EXTERNAL_CONNECTIONS = True
+
+		self.LOCATION_PREFIX: str | None = data.get('LOCATION_PREFIX', None)
+		self.BATCH_SIZE: int = data.get('BATCH_SIZE', 50)
+		self.CHECK_FOR_IDCODE: bool = data.get('CHECK_FOR_IDCODE', False)
+
 		if not os.path.exists(self._config_path):
 			self.save()  # Save default config if file doesn't exist
 

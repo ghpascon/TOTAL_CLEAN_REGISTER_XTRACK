@@ -20,7 +20,7 @@ class Controller:
 		self.tags = tags
 		self.devices = devices
 		self.integration = integration
-		self._idcode_batch_size = 20
+		self._idcode_batch_size = settings.BATCH_SIZE
 		self._idcode_batch_window_seconds = 0.05
 		self._idcode_queue: asyncio.Queue[dict] = asyncio.Queue()
 		self._idcode_worker_lock = asyncio.Lock()
@@ -31,6 +31,9 @@ class Controller:
 			dispatches_path=DISPATCHER_PATH,
 			example_path=EXAMPLES_DISPATCHER_PATH,
 		)
+		self.check_for_idcode = (
+			settings.CHECK_FOR_IDCODE
+		)  # Flag to determine if we should check for idcode when a new tag is detected
 
 		if not settings.XTRACK_URL:
 			raise ValueError(
@@ -68,6 +71,9 @@ class Controller:
 	# [ Tag Events ]
 	def on_new_tag(self, name: str, tag: dict):
 		logging.info(f'[ TAG ] {name} - {tag}')
+		if not self.check_for_idcode:
+			tag['idcode'] = None
+			return
 		self.enqueue_idcode_lookup(tag=tag)
 		# if not license_manager.validate_license():
 		# 	return
@@ -84,7 +90,7 @@ class Controller:
 
 	async def save_tags_to_xtrack(self):
 		# verify if getting idcodes running
-		if self.is_idcode_lookup_running():
+		if self.check_for_idcode and self.is_idcode_lookup_running():
 			msg = 'Idcode lookup is still running. Please wait until it finishes.'
 			logging.warning(msg)
 			return False, msg
@@ -104,7 +110,7 @@ class Controller:
 			pending_batch = []
 
 			for tag in batch:
-				if tag.get('idcode'):
+				if self.check_for_idcode and tag.get('idcode'):
 					logging.info(
 						'Skipping tag with EPC %s because it already has an idcode.',
 						tag.get('epc'),
@@ -158,11 +164,15 @@ class Controller:
 
 		if failures:
 			return False, {'failures': failures}
-		if skipped_count == len(tags):
+		if self.check_for_idcode and skipped_count == len(tags):
 			return False, 'All tags already have idcode and were skipped'
 		return True, 'Tags salvas com sucesso no XTRACK'
 
 	def enqueue_idcode_lookup(self, tag: dict):
+		if not self.check_for_idcode:
+			tag['idcode'] = None
+			return
+
 		epc = tag.get('epc')
 		if not epc:
 			logging.warning('Skipping XTRACK idcode lookup for tag without EPC: %s', tag)

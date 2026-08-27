@@ -37,9 +37,10 @@ class FakeTags:
 		return self._tags
 
 
-def build_controller(xtrack: FakeXtrack) -> Controller:
+def build_controller(xtrack: FakeXtrack, check_for_idcode: bool = True) -> Controller:
 	controller = Controller.__new__(Controller)
 	controller.xtrack = xtrack
+	controller.check_for_idcode = check_for_idcode
 	controller._idcode_batch_size = 20
 	controller._idcode_batch_window_seconds = 0.001
 	controller._idcode_queue = asyncio.Queue()
@@ -111,5 +112,41 @@ def test_idcode_lookup_keeps_batch_processing_after_failures():
 		assert tags[5]['idcode'] is None
 		assert tags[4]['idcode'] == 'idcode:epc-4'
 		assert tags[6]['idcode'] == 'idcode:epc-6'
+
+	asyncio.run(scenario())
+
+
+def test_on_new_tag_does_not_enqueue_lookup_when_check_for_idcode_disabled():
+	async def scenario():
+		xtrack = FakeXtrack()
+		controller = build_controller(xtrack, check_for_idcode=False)
+		tag = {'epc': 'epc-123'}
+
+		controller.on_new_tag(name='reader-1', tag=tag)
+
+		assert tag['idcode'] is None
+		assert controller._idcode_queue.empty() is True
+		assert xtrack.calls == []
+
+	asyncio.run(scenario())
+
+
+def test_save_tags_to_xtrack_does_not_skip_existing_idcode_when_check_disabled():
+	async def scenario():
+		xtrack = FakeXtrack()
+		controller = build_controller(xtrack, check_for_idcode=False)
+		controller.tags = FakeTags(
+			[
+				{'epc': 'epc-1', 'idcode': None},
+				{'epc': 'epc-2', 'idcode': 'existing-idcode'},
+				{'epc': 'epc-3', 'idcode': None},
+			]
+		)
+
+		success, message = await controller.save_tags_to_xtrack()
+
+		assert success is True
+		assert message == 'Tags salvas com sucesso no XTRACK'
+		assert xtrack.register_calls == ['epc-1', 'epc-2', 'epc-3']
 
 	asyncio.run(scenario())

@@ -40,14 +40,25 @@
           <div>
             <label class="block text-sm font-medium text-gray-700 mb-1">Departamento <span
                 class="text-red-500">*</span></label>
-            <div>
-              <select x-model="form.department" :disabled="loadingOptions || lists.departments.length === 0"
-                class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent text-sm">
-                <option value="">Selecione...</option>
-                <template x-for="item in lists.departments" :key="item">
-                  <option :value="item" x-text="item"></option>
+            <div class="relative" @click.outside="closeDropdown('department')">
+              <input type="text" x-model="search.department" @focus="openDropdown('department')"
+                @input="onSearchInput('department')" :disabled="loadingOptions || lists.departments.length === 0"
+                placeholder="Digite para filtrar..."
+                class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent text-sm disabled:bg-gray-100 disabled:text-gray-500" />
+              <div x-show="isOpen('department') && !loadingOptions && lists.departments.length > 0" x-transition
+                class="absolute z-20 mt-1 w-full bg-white border border-gray-200 rounded-lg shadow max-h-52 overflow-y-auto">
+                <template x-for="(item, index) in filteredOptions('departments', 'department')"
+                  :key="`department-${index}-${item}`">
+                  <button type="button" @click="selectOption('department', item)"
+                    class="w-full text-left px-3 py-2 text-sm hover:bg-blue-50"
+                    :class="form.department === item ? 'bg-blue-100 text-blue-800' : 'text-gray-700'"
+                    x-text="item"></button>
                 </template>
-              </select>
+                <div x-show="filteredOptions('departments', 'department').length === 0"
+                  class="px-3 py-2 text-sm text-gray-500">
+                  Nenhuma opção encontrada
+                </div>
+              </div>
               <p x-show="!loadingOptions && lists.departments.length === 0" class="text-sm text-gray-500 mt-1">Nenhuma
                 opção</p>
             </div>
@@ -58,14 +69,25 @@
           <div>
             <label class="block text-sm font-medium text-gray-700 mb-1">Condição <span
                 class="text-red-500">*</span></label>
-            <div>
-              <select x-model="form.condition" :disabled="loadingOptions || lists.conditions.length === 0"
-                class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent text-sm">
-                <option value="">Selecione...</option>
-                <template x-for="item in lists.conditions" :key="item">
-                  <option :value="item" x-text="item"></option>
+            <div class="relative" @click.outside="closeDropdown('condition')">
+              <input type="text" x-model="search.condition" @focus="openDropdown('condition')"
+                @input="onSearchInput('condition')" :disabled="loadingOptions || lists.conditions.length === 0"
+                placeholder="Digite para filtrar..."
+                class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent text-sm disabled:bg-gray-100 disabled:text-gray-500" />
+              <div x-show="isOpen('condition') && !loadingOptions && lists.conditions.length > 0" x-transition
+                class="absolute z-20 mt-1 w-full bg-white border border-gray-200 rounded-lg shadow max-h-52 overflow-y-auto">
+                <template x-for="(item, index) in filteredOptions('conditions', 'condition')"
+                  :key="`condition-${index}-${item}`">
+                  <button type="button" @click="selectOption('condition', item)"
+                    class="w-full text-left px-3 py-2 text-sm hover:bg-blue-50"
+                    :class="form.condition === item ? 'bg-blue-100 text-blue-800' : 'text-gray-700'"
+                    x-text="item"></button>
                 </template>
-              </select>
+                <div x-show="filteredOptions('conditions', 'condition').length === 0"
+                  class="px-3 py-2 text-sm text-gray-500">
+                  Nenhuma opção encontrada
+                </div>
+              </div>
               <p x-show="!loadingOptions && lists.conditions.length === 0" class="text-sm text-gray-500 mt-1">Nenhuma
                 opção</p>
             </div>
@@ -78,14 +100,25 @@
           <div>
             <label class="block text-sm font-medium text-gray-700 mb-1">Localização <span
                 class="text-red-500">*</span></label>
-            <div>
-              <select x-model="form.location" :disabled="loadingOptions || lists.locations.length === 0"
-                class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent text-sm">
-                <option value="">Selecione...</option>
-                <template x-for="item in lists.locations" :key="item">
-                  <option :value="item" x-text="item"></option>
+            <div class="relative" @click.outside="closeDropdown('location')">
+              <input type="text" x-model="search.location" @focus="openDropdown('location')"
+                @input="onSearchInput('location')" :disabled="loadingOptions || lists.locations.length === 0"
+                placeholder="Digite para filtrar..."
+                class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent text-sm disabled:bg-gray-100 disabled:text-gray-500" />
+              <div x-show="isOpen('location') && !loadingOptions && lists.locations.length > 0" x-transition
+                class="absolute z-20 mt-1 w-full bg-white border border-gray-200 rounded-lg shadow max-h-52 overflow-y-auto">
+                <template x-for="(item, index) in filteredOptions('locations', 'location')"
+                  :key="`location-${index}-${item}`">
+                  <button type="button" @click="selectOption('location', item)"
+                    class="w-full text-left px-3 py-2 text-sm hover:bg-blue-50"
+                    :class="form.location === item ? 'bg-blue-100 text-blue-800' : 'text-gray-700'"
+                    x-text="item"></button>
                 </template>
-              </select>
+                <div x-show="filteredOptions('locations', 'location').length === 0"
+                  class="px-3 py-2 text-sm text-gray-500">
+                  Nenhuma opção encontrada
+                </div>
+              </div>
               <p x-show="!loadingOptions && lists.locations.length === 0" class="text-sm text-gray-500 mt-1">Nenhuma
                 opção</p>
             </div>
@@ -96,14 +129,25 @@
           <div>
             <label class="block text-sm font-medium text-gray-700 mb-1">Centro de Custo <span
                 class="text-red-500">*</span></label>
-            <div>
-              <select x-model="form.cost_center" :disabled="loadingOptions || lists.cost_centers.length === 0"
-                class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent text-sm">
-                <option value="">Selecione...</option>
-                <template x-for="item in lists.cost_centers" :key="item">
-                  <option :value="item" x-text="item"></option>
+            <div class="relative" @click.outside="closeDropdown('cost_center')">
+              <input type="text" x-model="search.cost_center" @focus="openDropdown('cost_center')"
+                @input="onSearchInput('cost_center')" :disabled="loadingOptions || lists.cost_centers.length === 0"
+                placeholder="Digite para filtrar..."
+                class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent text-sm disabled:bg-gray-100 disabled:text-gray-500" />
+              <div x-show="isOpen('cost_center') && !loadingOptions && lists.cost_centers.length > 0" x-transition
+                class="absolute z-20 mt-1 w-full bg-white border border-gray-200 rounded-lg shadow max-h-52 overflow-y-auto">
+                <template x-for="(item, index) in filteredOptions('cost_centers', 'cost_center')"
+                  :key="`cost-center-${index}-${item}`">
+                  <button type="button" @click="selectOption('cost_center', item)"
+                    class="w-full text-left px-3 py-2 text-sm hover:bg-blue-50"
+                    :class="form.cost_center === item ? 'bg-blue-100 text-blue-800' : 'text-gray-700'"
+                    x-text="item"></button>
                 </template>
-              </select>
+                <div x-show="filteredOptions('cost_centers', 'cost_center').length === 0"
+                  class="px-3 py-2 text-sm text-gray-500">
+                  Nenhuma opção encontrada
+                </div>
+              </div>
               <p x-show="!loadingOptions && lists.cost_centers.length === 0" class="text-sm text-gray-500 mt-1">Nenhuma
                 opção</p>
             </div>
@@ -116,14 +160,25 @@
           <div>
             <label class="block text-sm font-medium text-gray-700 mb-1">Disposição <span
                 class="text-red-500">*</span></label>
-            <div>
-              <select x-model="form.disposition" :disabled="loadingOptions || lists.dispositions.length === 0"
-                class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent text-sm">
-                <option value="">Selecione...</option>
-                <template x-for="item in lists.dispositions" :key="item">
-                  <option :value="item" x-text="item"></option>
+            <div class="relative" @click.outside="closeDropdown('disposition')">
+              <input type="text" x-model="search.disposition" @focus="openDropdown('disposition')"
+                @input="onSearchInput('disposition')" :disabled="loadingOptions || lists.dispositions.length === 0"
+                placeholder="Digite para filtrar..."
+                class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent text-sm disabled:bg-gray-100 disabled:text-gray-500" />
+              <div x-show="isOpen('disposition') && !loadingOptions && lists.dispositions.length > 0" x-transition
+                class="absolute z-20 mt-1 w-full bg-white border border-gray-200 rounded-lg shadow max-h-52 overflow-y-auto">
+                <template x-for="(item, index) in filteredOptions('dispositions', 'disposition')"
+                  :key="`disposition-${index}-${item}`">
+                  <button type="button" @click="selectOption('disposition', item)"
+                    class="w-full text-left px-3 py-2 text-sm hover:bg-blue-50"
+                    :class="form.disposition === item ? 'bg-blue-100 text-blue-800' : 'text-gray-700'"
+                    x-text="item"></button>
                 </template>
-              </select>
+                <div x-show="filteredOptions('dispositions', 'disposition').length === 0"
+                  class="px-3 py-2 text-sm text-gray-500">
+                  Nenhuma opção encontrada
+                </div>
+              </div>
               <p x-show="!loadingOptions && lists.dispositions.length === 0" class="text-sm text-gray-500 mt-1">Nenhuma
                 opção</p>
             </div>
@@ -134,14 +189,25 @@
           <div>
             <label class="block text-sm font-medium text-gray-700 mb-1">Produto <span
                 class="text-red-500">*</span></label>
-            <div>
-              <select x-model="form.product" :disabled="loadingOptions || lists.products.length === 0"
-                class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent text-sm">
-                <option value="">Selecione...</option>
-                <template x-for="item in lists.products" :key="item">
-                  <option :value="item" x-text="item"></option>
+            <div class="relative" @click.outside="closeDropdown('product')">
+              <input type="text" x-model="search.product" @focus="openDropdown('product')"
+                @input="onSearchInput('product')" :disabled="loadingOptions || lists.products.length === 0"
+                placeholder="Digite para filtrar..."
+                class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent text-sm disabled:bg-gray-100 disabled:text-gray-500" />
+              <div x-show="isOpen('product') && !loadingOptions && lists.products.length > 0" x-transition
+                class="absolute z-20 mt-1 w-full bg-white border border-gray-200 rounded-lg shadow max-h-52 overflow-y-auto">
+                <template x-for="(item, index) in filteredOptions('products', 'product')"
+                  :key="`product-${index}-${item}`">
+                  <button type="button" @click="selectOption('product', item)"
+                    class="w-full text-left px-3 py-2 text-sm hover:bg-blue-50"
+                    :class="form.product === item ? 'bg-blue-100 text-blue-800' : 'text-gray-700'"
+                    x-text="item"></button>
                 </template>
-              </select>
+                <div x-show="filteredOptions('products', 'product').length === 0"
+                  class="px-3 py-2 text-sm text-gray-500">
+                  Nenhuma opção encontrada
+                </div>
+              </div>
               <p x-show="!loadingOptions && lists.products.length === 0" class="text-sm text-gray-500 mt-1">Nenhuma
                 opção</p>
             </div>
@@ -195,6 +261,22 @@
         product: '',
         cost_center: '',
       },
+      search: {
+        department: '',
+        condition: '',
+        location: '',
+        disposition: '',
+        product: '',
+        cost_center: '',
+      },
+      dropdownOpen: {
+        department: false,
+        condition: false,
+        location: false,
+        disposition: false,
+        product: false,
+        cost_center: false,
+      },
       submitError: null,
 
       init() {
@@ -234,6 +316,8 @@
               this.form[field] = '';
             }
           }
+
+          this.search[field] = this.form[field] || '';
         });
 
         this.loadingOptions = false;
@@ -262,6 +346,53 @@
         return map[key];
       },
 
+      openDropdown(field) {
+        this.closeAllDropdowns();
+        this.dropdownOpen[field] = true;
+      },
+
+      closeDropdown(field) {
+        this.dropdownOpen[field] = false;
+      },
+
+      closeAllDropdowns() {
+        Object.keys(this.dropdownOpen).forEach((field) => {
+          this.dropdownOpen[field] = false;
+        });
+      },
+
+      isOpen(field) {
+        return Boolean(this.dropdownOpen[field]);
+      },
+
+      onSearchInput(field) {
+        const typedValue = this.search[field] || '';
+        if (this.form[field] !== typedValue) {
+          this.form[field] = '';
+        }
+        this.openDropdown(field);
+      },
+
+      filteredOptions(listKey, field) {
+        const options = Array.isArray(this.lists[listKey]) ? this.lists[listKey] : [];
+        const query = String(this.search[field] || '').trim().toLowerCase();
+
+        if (!query) {
+          return options;
+        }
+
+        return options.filter((item) =>
+          String(item).toLowerCase().includes(query),
+        );
+      },
+
+      selectOption(field, value) {
+        this.form[field] = value;
+        this.search[field] = value;
+        delete this.errors[field];
+        this.closeDropdown(field);
+      },
+
 
       validate() {
         this.errors = {};
@@ -284,6 +415,12 @@
           const v = this.form[f];
           if (v === null || (typeof v === 'string' && !v.trim())) {
             this.errors[f] = 'Campo obrigatório';
+            ok = false;
+            return;
+          }
+
+          if (!this.lists[listKey].includes(v)) {
+            this.errors[f] = 'Selecione uma opção válida';
             ok = false;
           }
         });
@@ -358,12 +495,19 @@
           department: '',
           condition: '',
           location: '',
-          description: '',
-          group: '',
           disposition: '',
           product: '',
           cost_center: '',
         };
+        this.search = {
+          department: '',
+          condition: '',
+          location: '',
+          disposition: '',
+          product: '',
+          cost_center: '',
+        };
+        this.closeAllDropdowns();
         this.errors = {};
         this.submitError = null;
       },
