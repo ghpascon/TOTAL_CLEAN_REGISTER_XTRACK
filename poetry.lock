@@ -2560,13 +2560,13 @@ reference = "pypi-simple"
 
 [[package]]
 name = "smartx-rfid"
-version = "11.9.6"
+version = "11.9.8"
 description = "SmartX RFID library"
 optional = false
 python-versions = ">=3.11,<4.0"
 files = [
-    {file = "smartx_rfid-11.9.6-py3-none-any.whl", hash = "sha256:8b182509d0cd6d90b100c4339780d51c4a6c36890412f9890aeda21fd13e32e3"},
-    {file = "smartx_rfid-11.9.6.tar.gz", hash = "sha256:df173b9b9e4f342faf20a88895e37eeb5cf6ac79f43c903a21688c9b3b351429"},
+    {file = "smartx_rfid-11.9.8-py3-none-any.whl", hash = "sha256:3f332f4888cb172b63abcfebb98ee5666d32ac8255776980455f5282472602ee"},
+    {file = "smartx_rfid-11.9.8.tar.gz", hash = "sha256:99bc1ee5f0117595bba9229c9054c53913bb92b0934aa3ee6940323145a57fee"},
 ]
 
 [package.dependencies]
@@ -3263,4 +3263,4 @@ reference = "pypi-simple"
 [metadata]
 lock-version = "2.0"
 python-versions = ">=3.11,<3.15"
-content-hash = "07cca5807595356922ac2c06ba2d1a7466acc6e94afc07c62cb7146b354440a5"
+content-hash = "5c434931bfd506d748eaed51245851b2291cfa9991463c958bfc03ae00b93a40"
