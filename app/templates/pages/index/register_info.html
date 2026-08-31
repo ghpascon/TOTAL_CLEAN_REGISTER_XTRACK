@@ -315,6 +315,15 @@
             if (this.form[field] && !this.lists[k].includes(this.form[field])) {
               this.form[field] = '';
             }
+
+            // If there's only one available option, auto-select it (if not already selected).
+            if (this.lists[k].length === 1) {
+              const only = this.lists[k][0];
+              if (!this.form[field] || (typeof this.form[field] === 'string' && !this.form[field].trim())) {
+                this.form[field] = only;
+                delete this.errors[field];
+              }
+            }
           }
 
           this.search[field] = this.form[field] || '';
