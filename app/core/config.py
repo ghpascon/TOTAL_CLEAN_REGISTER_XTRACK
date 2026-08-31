@@ -71,7 +71,7 @@ class Settings:
 			self.ALLOW_EXTERNAL_CONNECTIONS = True
 
 		self.LOCATION_PREFIX: str | None = data.get('LOCATION_PREFIX', None)
-		self.BATCH_SIZE: int = data.get('BATCH_SIZE', 50)
+		self.BATCH_SIZE: int = data.get('BATCH_SIZE', 100)
 		self.CHECK_FOR_IDCODE: bool = data.get('CHECK_FOR_IDCODE', False)
 
 		if not os.path.exists(self._config_path):

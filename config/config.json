@@ -13,6 +13,6 @@
     "PORT": 5000,
     "ALLOW_EXTERNAL_CONNECTIONS": true,
     "LOCATION_PREFIX": "a",
-    "BATCH_SIZE": 50,
+    "BATCH_SIZE":500,
     "CHECK_FOR_IDCODE": false
 }

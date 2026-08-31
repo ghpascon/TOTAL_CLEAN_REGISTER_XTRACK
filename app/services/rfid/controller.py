@@ -122,45 +122,81 @@ class Controller:
 			if not pending_batch:
 				continue
 
-			tasks = [
-				self.xtrack.register_object(
-					active=ri.get('active', True),
-					idcode=tag.get('epc'),
-					description=ri.get('product', ''),
-					serialnumber='',
-					quantity=1,
-					itemmodel_idcode=ri.get('product', ''),
-					department_name=ri.get('department', ''),
-					condition_name=ri.get('condition', ''),
-					disposition_name=ri.get('disposition', ''),
-					location_name=ri.get('location', ''),
-					homelocation_name=ri.get('location', ''),
-					group_name=ri.get('location', ''),
-					costcenter_name=ri.get('cost_center', ''),
-					idecode2=tag.get('epc'),
-				)
-				for tag in pending_batch
-			]
+			# Use bulk register API in chunks of at most 200 items per request.
+			BULK_CHUNK_SIZE = 200
+			for j in range(0, len(pending_batch), BULK_CHUNK_SIZE):
+				chunk = pending_batch[j : j + BULK_CHUNK_SIZE]
 
-			# Run this batch concurrently
-			results = await asyncio.gather(*tasks, return_exceptions=True)
+				objects_payload = [
+					{
+						'active': ri.get('active', True),
+						'idcode': tag.get('epc'),
+						'description': ri.get('product', ''),
+						'quantity': 1,
+						'itemmodel_idcode': ri.get('product', ''),
+						'department_name': ri.get('department', ''),
+						'condition_name': ri.get('condition', ''),
+						'disposition_name': ri.get('disposition', ''),
+						'location_name': ri.get('location', ''),
+						'homelocation_name': ri.get('location', ''),
+						'group_name': ri.get('location', ''),
+						'costcenter_name': ri.get('cost_center', ''),
+						'idecode2': tag.get('epc'),
+					}
+					for tag in chunk
+				]
 
-			for tag, res in zip(pending_batch, results):
-				epc = tag.get('epc')
-				if isinstance(res, Exception):
-					logging.error(f'Falha ao registrar tag {epc} no XTRACK: {res}')
-					failures.append({'epc': epc, 'error': str(res)})
-					continue
-				# Expecting (success, response)
 				try:
-					success, response = res
-				except Exception:
-					logging.error(f'Resposta inesperada para a tag {epc}: {res}')
-					failures.append({'epc': epc, 'error': str(res)})
+					result = await self.xtrack.register_objects_bulk(objects_payload)
+				except Exception as exc:
+					logging.error('Falha ao registrar lote no XTRACK: %s', exc)
+					for tag in chunk:
+						failures.append({'epc': tag.get('epc'), 'error': str(exc)})
 					continue
+
+				# Normalize possible return shapes into (success, response)
+				if isinstance(result, tuple) and len(result) == 2:
+					success, response = result
+				else:
+					# Try to interpret common response formats
+					if result is True:
+						success, response = True, None
+					elif isinstance(result, dict) and result.get('success') is not None:
+						success, response = result.get('success'), result
+					else:
+						success, response = bool(result), result
+
 				if not success:
-					logging.error(f'Falha ao registrar tag {epc} no XTRACK: {response}')
-					failures.append({'epc': epc, 'error': response})
+					logging.error('Falha ao registrar lote no XTRACK: %s', response)
+					# If the API returned per-item responses, try to collect item-level failures
+					if isinstance(response, list) and len(response) == len(chunk):
+						for tag, item_res in zip(chunk, response):
+							err = None
+							if isinstance(item_res, dict):
+								if not item_res.get('success', True):
+									err = (
+										item_res.get('error')
+										or item_res.get('message')
+										or str(item_res)
+									)
+							else:
+								err = str(item_res)
+							if err:
+								failures.append({'epc': tag.get('epc'), 'error': err})
+					else:
+						for tag in chunk:
+							failures.append({'epc': tag.get('epc'), 'error': response})
+				else:
+					# If response provides per-item results, check for item-level failures
+					if isinstance(response, list) and len(response) == len(chunk):
+						for tag, item_res in zip(chunk, response):
+							if isinstance(item_res, dict) and not item_res.get('success', True):
+								err = (
+									item_res.get('error')
+									or item_res.get('message')
+									or str(item_res)
+								)
+								failures.append({'epc': tag.get('epc'), 'error': err})
 
 		if failures:
 			return False, {'failures': failures}
