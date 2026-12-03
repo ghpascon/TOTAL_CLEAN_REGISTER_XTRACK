@@ -77,7 +77,9 @@ class Integration:
 		try:
 			if settings.XTRACK_URL is not None:
 				logging.info('Setting up Webhook Xtrack Integration')
-				self.webhook_xtrack = WebhookXtrack(url=settings.XTRACK_URL, timeout=1)
+				self.webhook_xtrack = WebhookXtrack(
+					url=settings.XTRACK_URL, api_key=settings.XTRACK_API_KEY, timeout=1
+				)
 				return True
 			else:
 				logging.warning('XTRACK_URL not set. Skipping Webhook Xtrack Integration setup.')
@@ -87,15 +89,16 @@ class Integration:
 			return False
 
 	# [ EVENT ]
-	async def on_event_integration(self, name: str, event_type: str, event_data: Any):
+	async def on_event_integration(self, device: dict, event_type: str, event_data: Any):
 		"""
 		Handle integration of events into the database.
 
 		Args:
-		    name: Name of the device
+		    device: Device dict {'name': ..., 'serial_number': ...}
 		    event_type: Type of event
 		    event_data: Data of the event
 		"""
+		name = device.get('name')
 		tasks = []
 
 		# DATABASE INTEGRATION
@@ -115,7 +118,7 @@ class Integration:
 			logging.info('[ EVENT INTEGRATION ] WEBHOOK')
 			tasks.append(
 				self.webhook_manager.post_event(
-					device=name, event_type=event_type, event_data=event_data
+					device=device, event_type=event_type, event_data=event_data
 				)
 			)
 

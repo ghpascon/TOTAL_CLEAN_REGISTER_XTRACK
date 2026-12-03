@@ -65,6 +65,7 @@ docs/                 API documentation assets
 | `DATABASE_URL`            | string      | `null`     | SQLAlchemy DB URL (SQLite/MySQL/PostgreSQL)        |
 | `WEBHOOK_URL`             | string      | `null`     | Webhook endpoint for tag events                    |
 | `XTRACK_URL`              | string      | `null`     | XTRACK integration URL                             |
+| `XTRACK_API_KEY`          | string      | `null`     | XTRACK API key (sent as `api_key` header)          |
 | `TAG_PREFIX`              | string/list | `null`     | Accept only tags with this prefix (single or list) |
 | `STORAGE_DAYS`            | int         | `7`        | Days to retain tag/event records                   |
 | `CLEAR_OLD_TAGS_INTERVAL` | int         | `null`     | Seconds between automatic tag memory clears        |

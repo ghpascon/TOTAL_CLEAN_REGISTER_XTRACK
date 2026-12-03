@@ -63,6 +63,7 @@ class Settings:
 		self.WEBHOOK_URL: str | None = data.get('WEBHOOK_URL', None)
 		self.DATABASE_URL: str | None = data.get('DATABASE_URL', None)
 		self.XTRACK_URL: str | None = data.get('XTRACK_URL', None)
+		self.XTRACK_API_KEY: str | None = data.get('XTRACK_API_KEY', None)
 
 		self.PORT: int = data.get('PORT', 5000)
 
@@ -74,8 +75,7 @@ class Settings:
 		self.BATCH_SIZE: int = data.get('BATCH_SIZE', 100)
 		self.CHECK_FOR_IDCODE: bool = data.get('CHECK_FOR_IDCODE', False)
 
-		if not os.path.exists(self._config_path):
-			self.save()  # Save default config if file doesn't exist
+		self.save()  # Save default config if file doesn't exist
 
 	def get_current_settings(self):
 		return {

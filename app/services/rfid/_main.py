@@ -52,7 +52,15 @@ class RfidManager:
 					)
 
 	# ===== EVENTS =====
-	def on_event(self, name: str, event_type: str, event_data):
+	def on_event(self, name: str | dict, event_type: str, event_data):
+		# The lib sends a device dict {'name': ..., 'serial_number': ...}; plain
+		# strings (internal callers) are still accepted.
+		if isinstance(name, dict):
+			device = {'name': name.get('name'), 'serial_number': name.get('serial_number')}
+		else:
+			device = {'name': name, 'serial_number': None}
+		name = device['name']
+
 		if event_type == 'tag':
 			self.on_tag(name=name, tag_data=event_data)
 		else:
@@ -61,7 +69,7 @@ class RfidManager:
 					name=name
 				)
 
-			self.controller.on_event(name=name, event_type=event_type, event_data=event_data)
+			self.controller.on_event(device=device, event_type=event_type, event_data=event_data)
 
 	def on_tag(self, name: str, tag_data: dict):
 		new_tag, tag = self.tags.add(tag_data, device=name)

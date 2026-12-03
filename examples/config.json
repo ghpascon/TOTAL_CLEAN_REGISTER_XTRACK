@@ -14,5 +14,6 @@
   "DATABASE_URL": "mysql+pymysql://root:admin@localhost:3306/smartx",
   "WEBHOOK_URL": "http://localhost:5001",
   "XTRACK_URL": "https://demo.smtx.com.br:6100/req",
+  "XTRACK_API_KEY": null,
   "PORT": 5000
 }

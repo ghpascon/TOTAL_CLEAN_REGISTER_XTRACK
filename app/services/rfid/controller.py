@@ -41,21 +41,22 @@ class Controller:
 			)
 		self.xtrack: ApiXtrack = ApiXtrack(
 			base_url=settings.XTRACK_URL,
+			api_key=settings.XTRACK_API_KEY,
 		)
 		self.register_info = None
 
 	# [ EVENTS ]
-	def on_event(self, name: str, event_type: str, event_data):
-		logging.info(f'[ EVENT ] {name} - {event_type}: {event_data}')
+	def on_event(self, device: dict, event_type: str, event_data):
+		logging.info(f'[ EVENT ] {device.get("name")} - {event_type}: {event_data}')
 		if not license_manager.validate_license():
 			return
 		asyncio.create_task(
 			self.integration.on_event_integration(
-				name=name, event_type=event_type, event_data=event_data
+				device=device, event_type=event_type, event_data=event_data
 			)
 		)
 		asyncio.create_task(
-			self.dispatcher.add_async(name=name, event_type=event_type, data=event_data)
+			self.dispatcher.add_async(device=device, event_type=event_type, data=event_data)
 		)
 
 	# [ Reading Events ]
